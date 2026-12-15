@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1 class="courses-title">Our Courses</h1>
+<div class="course-container">
+    {% for course in courses %}
+        <div class="course-card">
+            <h2>{{ course.title }}</h2>
+            <p>{{ course.description }}</p>
+            <p>
+                Category: {{ course.category|default:"General" }}
+            </p>
+            <h3>
+                {{ course.price|floatformat:0 }}
+            </h3>
+        </div>
+    {% empty %}  
+        <p>No courses found.</p>
+    {% endfor %}
+
+</div>
+{% endblock %} 

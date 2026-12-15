@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block content %}
+    <section class="hero">
+        <h1>Learn new skills online</h1>
+        <p>Improve your knowledge with EduPlatform.</p>
+        <a href="{% url 'course_list' %}" class="btn">Explore Courses</a>
+    </section>
+
+    <section class="features">
+        <div class="feature-card">
+            <h2>100+</h2>
+            <p>Online Lessons</p>
+        </div>
+        <div class="feature-card">
+            <h2>50+</h2>
+            <p>Teachers</p>
+        </div>
+        <div class="feature-card">
+            <h2>1000+</h2>
+            <p>Students</p>
+        </div>
+    </section>
+{% endblock %}

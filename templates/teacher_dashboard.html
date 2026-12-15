@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<h1>Teacher Dashboard</h1>
+<p>Welcome {{ user.username }}</p>
+<h3>Teacher panel</h3>
+
+<p><a href="{% url 'course_create' %}">Add new course</a></p>
+
+{% for course in courses %}
+    <div class="course-card">
+        <h2>{{ course.title }}</h2>
+        <p>{{ course.description }}</p>
+        <p>Category: {{ course.category|default:"General" }}</p>
+        <h3>{{ course.price|floatformat:0 }}</h3>
+        <p>
+            <a href="{% url 'course_edit' course.pk %}">Edit</a>
+            |
+            <a href="{% url 'course_delete' course.pk %}">Delete</a>
+            |
+            <a href="{% url 'lesson_create' course.id %}">Add lesson</a>
+        </p>
+        <h4>Lessons</h4>
+        {% for lesson in course.lessons.all %}
+            <p>{{ lesson.title }}</p>
+        {% empty %}
+            <p>No lessons yet.</p>
+        {% endfor %}
+    </div>
+{% empty %}
+    <p>You have no courses yet.</p>
+{% endfor %}
+{% endblock %}
