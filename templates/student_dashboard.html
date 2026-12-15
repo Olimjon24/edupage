@@ -1,7 +1,51 @@
 {% extends 'base.html' %}
 
 {% block content %}
-<h1>Student Dashboard</h1>
-<p>Welcome {{ user.username }}</p>
-<h3>My learning panel</h3>
+
+<div class="container mt-4">
+
+    <h2>My Courses</h2>
+
+    <div class="row">
+
+        {% for enrollment in enrollments %}
+
+            <div class="col-md-4 mb-3">
+
+                <div class="card">
+
+                    <div class="card-body">
+
+                        <h5>{{ enrollment.course.title }}</h5>
+
+                        <p>
+                            Enrolled:
+                            {{ enrollment.enrolled_at|date:"d.m.Y" }}
+                        </p>
+
+                        <a href="{% url 'course_detail' enrollment.course.id %}"
+                           class="btn btn-primary">
+                            Open Course
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        {% empty %}
+
+            <p>You haven't enrolled in any courses yet.</p>
+
+            <a href="{% url 'course_list' %}">
+                Browse Courses
+            </a>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
 {% endblock %}

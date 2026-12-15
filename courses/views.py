@@ -3,9 +3,10 @@ from django.contrib.auth import login, logout, authenticate
 from django.contrib import messages
 from django.contrib.auth.models import Group
 from django.contrib.auth.decorators import user_passes_test, login_required
+from django.views.decorators.http import require_POST
 
 from .forms import RegisterForm, CourseForm, LessonForm
-from .models import Course, Lesson
+from .models import Course, Lesson, Enrollment, Teacher
 
 
 def home(request):
@@ -153,4 +154,82 @@ def lesson_create(request, course_id):
 
 @login_required
 def student_dashboard(request):
-    return render(request, 'student_dashboard.html')
+
+    if Teacher.objects.filter(user=request.user).exists():
+        return redirect('teacher_dashboard')
+
+    enrollments = Enrollment.objects.filter(
+        student=request.user
+    ).select_related('course')
+
+    context = {
+        'enrollments': enrollments
+    }
+
+    return render(
+        request,
+        'student/dashboard.html',
+        context
+    )
+
+@login_required
+@require_POST
+def enroll_course(request, course_id):
+
+    course = get_object_or_404(Course, id=course_id)
+
+    # Teacher student sifatida yozilmasin
+    if Teacher.objects.filter(user=request.user).exists():
+        messages.error(request, "Teacher kursga yozila olmaydi.")
+        return redirect('course_detail', course_id=course.id)
+
+    enrollment, created = Enrollment.objects.get_or_create(
+        student=request.user,
+        course=course
+    )
+
+    if created:
+        messages.success(
+            request,
+            "Siz kursga muvaffaqiyatli yozildingiz!"
+        )
+    else:
+        messages.info(
+            request,
+            "Siz bu kursga avval yozilgansiz."
+        )
+
+    return redirect('course_detail', course_id=course.id)
+
+
+@login_required
+def course_detail(request, course_id):
+
+    course = get_object_or_404(Course, id=course_id)
+
+    is_teacher = Teacher.objects.filter(
+        user=request.user
+    ).exists()
+
+    is_enrolled = Enrollment.objects.filter(
+        student=request.user,
+        course=course
+    ).exists()
+
+    lessons = []
+
+    if is_enrolled or is_teacher:
+        lessons = Lesson.objects.filter(course=course)
+
+    context = {
+        'course': course,
+        'is_enrolled': is_enrolled,
+        'is_teacher': is_teacher,
+        'lessons': lessons,
+    }
+
+    return render(
+        request,
+        'courses/course_detail.html',
+        context
+    )

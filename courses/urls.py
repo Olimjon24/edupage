@@ -12,6 +12,8 @@ urlpatterns = [
     path('teacher/course/<int:pk>/delete/', views.course_delete, name='course_delete'),
     path('teacher/course/<int:course_id>/lesson/create/', views.lesson_create, name='lesson_create'),
     path('student/dashboard/', views.student_dashboard, name='student_dashboard'),
+    path('course/<int:course_id>/',views.course_detail,name='course_detail'),
+    path('course/<int:course_id>/enroll/',views.enroll_course,name='enroll_course'),
 ]
 
 # CRUD Create Read Update Delete

@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <h1>{{ course.title }}</h1>
+
+    <p>{{ course.description }}</p>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-info">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    {% if is_teacher %}
+
+        <h3>Teacher view</h3>
+
+    {% elif is_enrolled %}
+
+        <div class="alert alert-success">
+            Siz ushbu kursga yozilgansiz!
+        </div>
+
+        <h3>Course Lessons</h3>
+
+        {% for lesson in lessons %}
+            <div class="card mb-2">
+                <div class="card-body">
+                    <h5>{{ lesson.title }}</h5>
+                    <p>{{ lesson.description }}</p>
+                </div>
+            </div>
+        {% empty %}
+            <p>Hozircha darslar mavjud emas.</p>
+        {% endfor %}
+
+    {% else %}
+
+        <form method="POST"
+              action="{% url 'enroll_course' course.id %}">
+
+            {% csrf_token %}
+
+            <button type="submit" class="btn btn-primary">
+                Enroll Now
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}
